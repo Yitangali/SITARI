@@ -55,11 +55,22 @@ class Inventaris extends MY_Controller
 		$this->load->view('templates/footer', $data);
 	}
 
+	// Dipanggil via AJAX dari form tambah aset untuk menampilkan preview kode otomatis
+	public function preview_kode($id_kategori)
+	{
+		$this->cek_admin();
+
+		$kode = $this->Aset_model->generate_kode($id_kategori);
+
+		$this->output
+			->set_content_type('application/json')
+			->set_output(json_encode(array('kode' => $kode)));
+	}
+
 	public function store()
 	{
 		$this->cek_admin();
 
-		$this->form_validation->set_rules('kode_aset', 'Kode Aset', 'required|trim');
 		$this->form_validation->set_rules('nama_aset', 'Nama Aset', 'required|trim');
 		$this->form_validation->set_rules('id_kategori', 'Kategori', 'required');
 		$this->form_validation->set_rules('id_lokasi', 'Lokasi', 'required');
@@ -72,8 +83,11 @@ class Inventaris extends MY_Controller
 			return;
 		}
 
-		if ($this->Aset_model->kode_exists($this->input->post('kode_aset', TRUE))) {
-			$this->session->set_flashdata('error', 'Kode aset sudah digunakan.');
+		$id_kategori = $this->input->post('id_kategori', TRUE);
+		$kode_aset = $this->Aset_model->generate_kode($id_kategori);
+
+		if (!$kode_aset) {
+			$this->session->set_flashdata('error', 'Kategori tidak valid, kode aset gagal dibuat.');
 			redirect('inventaris/tambah');
 			return;
 		}
@@ -81,9 +95,9 @@ class Inventaris extends MY_Controller
 		$jumlah_total = (int) $this->input->post('jumlah_total', TRUE);
 
 		$data = array(
-			'kode_aset'       => $this->input->post('kode_aset', TRUE),
+			'kode_aset'       => $kode_aset,
 			'nama_aset'       => $this->input->post('nama_aset', TRUE),
-			'id_kategori'     => $this->input->post('id_kategori', TRUE),
+			'id_kategori'     => $id_kategori,
 			'id_lokasi'       => $this->input->post('id_lokasi', TRUE),
 			'id_kondisi'      => $this->input->post('id_kondisi', TRUE),
 			'jumlah_total'    => $jumlah_total,
@@ -96,7 +110,7 @@ class Inventaris extends MY_Controller
 		);
 
 		$this->Aset_model->insert($data);
-		$this->session->set_flashdata('success', 'Aset berhasil ditambahkan.');
+		$this->session->set_flashdata('success', 'Aset berhasil ditambahkan dengan kode ' . $kode_aset . '.');
 		redirect('inventaris');
 	}
 
@@ -132,7 +146,6 @@ class Inventaris extends MY_Controller
 			return;
 		}
 
-		$this->form_validation->set_rules('kode_aset', 'Kode Aset', 'required|trim');
 		$this->form_validation->set_rules('nama_aset', 'Nama Aset', 'required|trim');
 		$this->form_validation->set_rules('id_kategori', 'Kategori', 'required');
 		$this->form_validation->set_rules('id_lokasi', 'Lokasi', 'required');
@@ -145,19 +158,13 @@ class Inventaris extends MY_Controller
 			return;
 		}
 
-		if ($this->Aset_model->kode_exists($this->input->post('kode_aset', TRUE), $id_aset)) {
-			$this->session->set_flashdata('error', 'Kode aset sudah digunakan aset lain.');
-			redirect('inventaris/edit/' . $id_aset);
-			return;
-		}
-
 		$jumlah_total_baru = (int) $this->input->post('jumlah_total', TRUE);
 		// Selisih penambahan/pengurangan jumlah_total ikut menyesuaikan jumlah_tersedia
 		$selisih = $jumlah_total_baru - (int) $aset['jumlah_total'];
 		$jumlah_tersedia_baru = max(0, (int) $aset['jumlah_tersedia'] + $selisih);
 
 		$data = array(
-			'kode_aset'       => $this->input->post('kode_aset', TRUE),
+			// kode_aset sengaja tidak diubah - tetap mengikuti kode yang sudah dibuat otomatis saat aset ditambahkan
 			'nama_aset'       => $this->input->post('nama_aset', TRUE),
 			'id_kategori'     => $this->input->post('id_kategori', TRUE),
 			'id_lokasi'       => $this->input->post('id_lokasi', TRUE),

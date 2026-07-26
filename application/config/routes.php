@@ -20,6 +20,9 @@ $route['inventaris/simpan'] = 'inventaris/store';
 $route['inventaris/edit/(:num)'] = 'inventaris/edit/$1';
 $route['inventaris/update/(:num)'] = 'inventaris/update/$1';
 $route['inventaris/hapus/(:num)'] = 'inventaris/delete/$1';
+//my doing
+$route['inventaris/preview-kode/(:num)'] = 'inventaris/preview_kode/$1';
+//mine
 
 // Kelola User (admin only)
 $route['user'] = 'user/index';

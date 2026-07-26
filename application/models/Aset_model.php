@@ -74,6 +74,45 @@ class Aset_model extends CI_Model
 		return $this->db->get($this->table)->num_rows() > 0;
 	}
 
+	/**
+	 * Generate kode_aset otomatis berdasarkan kategori, format: PREFIX + 4 digit urut.
+	 * Prefix: bangunan -> BG, ruang -> RU, barang -> BR (mengikuti nama_kategori).
+	 * Nomor urut mengikuti kode terakhir yang sudah ada untuk prefix tersebut.
+	 */
+	public function generate_kode($id_kategori)
+	{
+		$kategori = $this->db->get_where('aset_kategori', array('id_kategori' => $id_kategori))->row_array();
+		if (!$kategori) {
+			return null;
+		}
+
+		$map = array('bangunan' => 'BG', 'ruang' => 'RU', 'barang' => 'BR');
+		$nama = strtolower(trim($kategori['nama_kategori']));
+		$prefix = isset($map[$nama]) ? $map[$nama] : strtoupper(substr($nama, 0, 2));
+
+		$this->db->select('kode_aset');
+		$this->db->from($this->table);
+		$this->db->like('kode_aset', $prefix, 'after');
+		$this->db->order_by('kode_aset', 'DESC');
+		$this->db->limit(1);
+		$row = $this->db->get()->row_array();
+
+		$next_number = 1;
+		if ($row) {
+			$next_number = (int) substr($row['kode_aset'], strlen($prefix)) + 1;
+		}
+
+		$kode = $prefix . str_pad($next_number, 4, '0', STR_PAD_LEFT);
+
+		// Jaga-jaga bila terjadi tabrakan (mis. input paralel), naikkan nomor sampai unik.
+		while ($this->kode_exists($kode)) {
+			$next_number++;
+			$kode = $prefix . str_pad($next_number, 4, '0', STR_PAD_LEFT);
+		}
+
+		return $kode;
+	}
+
 	public function insert($data)
 	{
 		return $this->db->insert($this->table, $data);

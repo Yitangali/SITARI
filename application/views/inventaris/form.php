@@ -6,8 +6,13 @@
 			<div class="row g-3">
 				<div class="col-md-4">
 					<label class="form-label">Kode Aset</label>
-					<input type="text" name="kode_aset" class="form-control" required
-						value="<?= htmlspecialchars($aset['kode_aset'] ?? set_value('kode_aset')) ?>">
+					<input type="text" id="kode_aset_preview" class="form-control" readonly
+						value="<?= $aset ? htmlspecialchars($aset['kode_aset']) : '-- pilih kategori dahulu --' ?>">
+					<small class="text-muted">
+						<?= $aset
+							? 'Kode aset tidak dapat diubah.'
+							: 'Dibuat otomatis: BG (bangunan) / RU (ruang) / BR (barang) + nomor urut.' ?>
+					</small>
 				</div>
 				<div class="col-md-8">
 					<label class="form-label">Nama Aset</label>
@@ -17,7 +22,7 @@
 
 				<div class="col-md-4">
 					<label class="form-label">Kategori</label>
-					<select name="id_kategori" class="form-select" required>
+					<select name="id_kategori" id="id_kategori" class="form-select" required>
 						<option value="">-- Pilih --</option>
 						<?php foreach ($kategori as $k): ?>
 							<option value="<?= $k['id_kategori'] ?>" <?= (($aset['id_kategori'] ?? '') == $k['id_kategori']) ? 'selected' : '' ?>>
@@ -92,3 +97,30 @@
 		<?= form_close() ?>
 	</div>
 </div>
+
+<?php if (!$aset): ?>
+<script>
+	// Preview kode aset otomatis saat kategori dipilih (hanya di form tambah)
+	document.getElementById('id_kategori').addEventListener('change', function () {
+		var idKategori = this.value;
+		var preview = document.getElementById('kode_aset_preview');
+
+		if (!idKategori) {
+			preview.value = '-- pilih kategori dahulu --';
+			return;
+		}
+
+		preview.value = 'memuat...';
+
+		fetch('<?= site_url('inventaris/preview-kode') ?>/' + idKategori)
+			.then(function (res) { return res.json(); })
+			.then(function (data) {
+				preview.value = data.kode ? data.kode : '-- kategori tidak valid --';
+			})
+			.catch(function () {
+				preview.value = '(kode akan dibuat otomatis saat disimpan)';
+			});
+	});
+</script>
+<?php endif; ?>
+
