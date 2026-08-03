@@ -1,3 +1,15 @@
+<?php
+	// Nomor surat otomatis: 000.1.4/{no urut}/SITARI/007/{tahun}
+	// {no urut} mengikuti id_pinjam (auto-increment DB, jadi otomatis bertambah setiap transaksi baru)
+	$no_urut = $pinjam['id_pinjam'];
+	$nomor_surat = '000.1.4/' . $no_urut . '/SITARI/007/' . date('Y');
+
+	// Hitung total biaya dari seluruh aset yang dipinjam
+	$total_biaya = 0;
+	foreach ($detail as $d) {
+		$total_biaya += (int) ($d['biaya_rp'] ?? 0);
+	}
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,12 +19,24 @@
 	<style>
 		body { font-family: "Times New Roman", Times, serif; font-size: 14px; color: #000; }
 		.surat-container { max-width: 800px; margin: 30px auto; padding: 40px; background: #fff; border: 1px solid #ccc; }
-		.kop-surat { text-align: center; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 25px; }
-		.kop-surat h4, .kop-surat h5 { margin: 0; }
+
+		.kop-surat { border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 25px; }
+		.kop-surat table { width: 100%; border-collapse: collapse; }
+		.kop-surat td.logo { width: 90px; vertical-align: middle; }
+		.kop-surat td.logo img { width: 80px; height: 80px; object-fit: contain; }
+		.kop-surat td.judul { text-align: center; vertical-align: middle; }
+		.kop-surat h4, .kop-surat h5, .kop-surat p { margin: 0; }
+		.kop-surat h4 { font-size: 20px; letter-spacing: .5px; }
+		.kop-surat h5 { font-size: 15px; font-weight: normal; }
+		.kop-surat .alamat { font-size: 12px; margin-top: 2px; }
+
 		table.info td { padding: 3px 6px; vertical-align: top; }
 		table.rincian th, table.rincian td { border: 1px solid #000; padding: 6px 8px; }
+		table.rincian tfoot td { border: 1px solid #000; padding: 6px 8px; font-weight: bold; }
+
 		.ttd { margin-top: 60px; }
 		.ttd .box { width: 220px; text-align: center; }
+
 		@media print {
 			.no-print { display: none !important; }
 			.surat-container { border: none; margin: 0; }
@@ -27,14 +51,43 @@
 
 <div class="surat-container">
 	<div class="kop-surat">
-		<h4 class="fw-bold">PEMERINTAH DESA KEMBANGKUNING</h4>
-		<h5>SITARI - Sistem Informasi Inventaris Desa Kembangkuning</h5>
+		<table>
+			<tr>
+				<td class="logo">
+					<img src="<?= base_url('assets/img/logo-kab-magelang.jpg') ?>" alt="Logo Kab Magelang">
+				</td>
+				<td class="judul">
+					<h5>PEMERINTAH KABUPATEN MAGELANG</h5>
+					<h5>KECAMATAN WINDUSARI</h5>
+					<h4 class="fw-bold">DESA KEMBANGKUNING</h4>
+					<p class="alamat">Alamat: Jl. Kyai A'rof Jalan Raya Bandongan, Windusari, 56152</p>
+				</td>
+				<td width="90"></td>
+			</tr>
+		</table>
 	</div>
+
+	<!-- <table width="100%">
+		<tr>
+			<td width="90">
+				<img src="<?= base_url('assets/img/logo-kab-magelang.jpg') ?>" width="80">
+			</td>
+
+			<td align="center">
+				<h5>PEMERINTAH KABUPATEN MAGELANG</h5>
+				<h5>KECAMATAN WINDUSARI</h5>
+				<h4>DESA KEMBANGKUNING</h4>
+				<p>Alamat: Jl. Kyai A'rof Jalan Raya Bandongan, Windusari, 56152</p>
+			</td>
+
+			<td width="90"></td>
+		</tr>
+	</table> -->
 
 	<h5 class="text-center text-decoration-underline mb-1">
 		SURAT TANDA <?= $pinjam['status'] === 'dikembalikan' ? 'KEMBALI' : 'PINJAM' ?>
 	</h5>
-	<p class="text-center mb-4">Nomor: <?= str_pad($pinjam['id_pinjam'], 4, '0', STR_PAD_LEFT) ?>/SITARI/<?= date('Y') ?></p>
+	<p class="text-center mb-4">Nomor: <?= $nomor_surat ?></p>
 
 	<p>Yang bertanda tangan di bawah ini menerangkan bahwa aset milik Desa Kembangkuning telah
 		<?= $pinjam['status'] === 'dikembalikan' ? 'dikembalikan oleh' : 'dipinjam oleh' ?> pihak berikut:</p>
@@ -50,7 +103,7 @@
 	<p class="mb-2">Dengan rincian aset sebagai berikut:</p>
 	<table class="table rincian mb-4">
 		<thead>
-			<tr><th>No</th><th>Kode</th><th>Nama Aset</th><th>Kategori</th><th>Jumlah</th></tr>
+			<tr><th>No</th><th>Kode</th><th>Nama Aset</th><th>Kategori</th><th>Jumlah</th><th>Biaya</th></tr>
 		</thead>
 		<tbody>
 			<?php foreach ($detail as $i => $d): ?>
@@ -60,9 +113,16 @@
 				<td><?= htmlspecialchars($d['nama_aset']) ?></td>
 				<td><?= ucfirst($d['nama_kategori']) ?></td>
 				<td><?= htmlspecialchars($d['jumlah']) ?></td>
+				<td>Rp <?= number_format($d['biaya_rp'] ?? 0, 0, ',', '.') ?></td>
 			</tr>
 			<?php endforeach; ?>
 		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="5" class="text-end">Total Biaya</td>
+				<td>Rp <?= number_format($total_biaya, 0, ',', '.') ?></td>
+			</tr>
+		</tfoot>
 	</table>
 
 	<p>Demikian surat ini dibuat untuk digunakan sebagaimana mestinya.</p>

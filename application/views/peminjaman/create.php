@@ -36,17 +36,21 @@
 							<th>Kategori</th>
 							<th style="width:120px">Tersedia</th>
 							<th style="width:140px">Jumlah Pinjam</th>
+							<th style="width:160px">Biaya (Rp)</th>
 						</tr>
 					</thead>
 					<tbody>
 						<?php if (empty($aset)): ?>
-							<tr><td colspan="5" class="text-center text-muted py-3">Tidak ada aset yang tersedia untuk dipinjam.</td></tr>
+							<tr><td colspan="6" class="text-center text-muted py-3">Tidak ada aset yang tersedia untuk dipinjam.</td></tr>
 						<?php else: ?>
 							<?php foreach ($aset as $a): ?>
 							<tr>
 								<td class="text-center">
 									<input type="checkbox" class="form-check-input chk-aset" name="id_aset[]" value="<?= $a['id_aset'] ?>"
-										onchange="document.getElementById('jml_<?= $a['id_aset'] ?>').disabled = !this.checked;">
+										onchange="
+											document.getElementById('jml_<?= $a['id_aset'] ?>').disabled = !this.checked;
+											document.getElementById('biaya_<?= $a['id_aset'] ?>').disabled = !this.checked;
+										">
 								</td>
 								<td><?= htmlspecialchars($a['nama_aset']) ?></td>
 								<td><span class="badge bg-secondary"><?= ucfirst($a['nama_kategori']) ?></span></td>
@@ -54,6 +58,10 @@
 								<td>
 									<input type="number" id="jml_<?= $a['id_aset'] ?>" name="jumlah[]" class="form-control form-control-sm"
 										min="1" max="<?= $a['jumlah_tersedia'] ?>" value="1" disabled>
+								</td>
+								<td>
+									<input type="number" id="biaya_<?= $a['id_aset'] ?>" name="biaya_rp[]" class="form-control form-control-sm"
+										min="0" step="1000" value="0" disabled>
 								</td>
 							</tr>
 							<?php endforeach; ?>
@@ -71,12 +79,13 @@
 </div>
 
 <script>
-// Aktifkan input jumlah hanya jika baris terkait dicentang, dan pastikan
-// input jumlah yang tidak dicentang tidak ikut terkirim.
+// Aktifkan input jumlah & biaya hanya jika baris terkait dicentang, dan pastikan
+// input yang tidak dicentang tidak ikut terkirim.
 document.querySelector('form').addEventListener('submit', function () {
 	document.querySelectorAll('.chk-aset').forEach(function (chk) {
-		var jml = document.getElementById('jml_' + chk.value);
-		jml.disabled = !chk.checked;
+		var checked = chk.checked;
+		document.getElementById('jml_' + chk.value).disabled = !checked;
+		document.getElementById('biaya_' + chk.value).disabled = !checked;
 	});
 });
 </script>

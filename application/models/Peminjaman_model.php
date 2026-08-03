@@ -21,7 +21,8 @@ class Peminjaman_model extends CI_Model
 	public function get_sedang_dipinjam()
 	{
 		$this->db->select('peminjaman.id_pinjam, peminjaman.datetime_mulai, peminjaman.datetime_selesai,
-			peminjaman.status, peminjam.nama AS nama_peminjam, aset.nama_aset, peminjaman_detail.jumlah');
+			peminjaman.status, peminjam.nama AS nama_peminjam, aset.nama_aset, peminjaman_detail.jumlah,
+			peminjaman_detail.biaya_rp');
 		$this->db->from('peminjaman');
 		$this->db->join('peminjam', 'peminjam.id_peminjam = peminjaman.id_peminjam');
 		$this->db->join('peminjaman_detail', 'peminjaman_detail.id_pinjam = peminjaman.id_pinjam');

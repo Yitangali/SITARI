@@ -119,6 +119,7 @@ class Peminjaman extends MY_Controller
 
 		$id_aset_list = $this->input->post('id_aset');
 		$jumlah_list  = $this->input->post('jumlah');
+		$biaya_list   = $this->input->post('biaya_rp');
 
 		if ($this->form_validation->run() === FALSE || empty($id_aset_list)) {
 			$this->session->set_flashdata('error', empty($id_aset_list)
@@ -142,10 +143,13 @@ class Peminjaman extends MY_Controller
 			if ($jumlah < 1) {
 				$jumlah = 1;
 			}
+			$biaya_rp = isset($biaya_list[$i]) ? (int) $biaya_list[$i] : 0;
+
 			$this->Peminjaman_model->insert_detail(array(
 				'id_pinjam' => $id_pinjam,
 				'id_aset'   => $id_aset,
 				'jumlah'    => $jumlah,
+				'biaya_rp'  => $biaya_rp,
 			));
 		}
 

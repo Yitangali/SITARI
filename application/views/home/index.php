@@ -51,6 +51,7 @@
 								<th>Peminjam</th>
 								<th>Nama Aset</th>
 								<th>Jumlah</th>
+								<th>Biaya</th>
 								<th>Mulai Dipinjam</th>
 								<th>Selesai (Rencana)</th>
 								<th></th>
@@ -58,13 +59,14 @@
 						</thead>
 						<tbody>
 							<?php if (empty($sedang_dipinjam)): ?>
-								<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada aset yang sedang dipinjam saat ini.</td></tr>
+								<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada aset yang sedang dipinjam saat ini.</td></tr>
 							<?php else: ?>
 								<?php foreach ($sedang_dipinjam as $row): ?>
 								<tr>
 									<td><?= htmlspecialchars($row['nama_peminjam']) ?></td>
 									<td><?= htmlspecialchars($row['nama_aset']) ?></td>
 									<td><?= htmlspecialchars($row['jumlah']) ?></td>
+									<td>Rp <?= number_format($row['biaya_rp'] ?? 0, 0, ',', '.') ?></td>
 									<td><?= date('d-m-Y H:i', strtotime($row['datetime_mulai'])) ?></td>
 									<td><?= date('d-m-Y H:i', strtotime($row['datetime_selesai'])) ?></td>
 									<td>

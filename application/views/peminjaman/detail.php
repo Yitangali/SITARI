@@ -24,7 +24,7 @@
 			<div class="card-body p-0">
 				<table class="table mb-0 align-middle">
 					<thead class="table-light">
-						<tr><th>Kode</th><th>Nama Aset</th><th>Kategori</th><th>Jumlah</th></tr>
+						<tr><th>Kode</th><th>Nama Aset</th><th>Kategori</th><th>Jumlah</th><th>Biaya</th></tr>
 					</thead>
 					<tbody>
 						<?php foreach ($detail as $d): ?>
@@ -33,10 +33,20 @@
 							<td><?= htmlspecialchars($d['nama_aset']) ?></td>
 							<td><?= ucfirst($d['nama_kategori']) ?></td>
 							<td><?= htmlspecialchars($d['jumlah']) ?></td>
+							<td>Rp <?= number_format($d['biaya_rp'] ?? 0, 0, ',', '.') ?></td>
 						</tr>
 						<?php endforeach; ?>
 					</tbody>
 				</table>
+			</div>
+			<?php
+				$total_biaya = 0;
+				foreach ($detail as $d) {
+					$total_biaya += (int) ($d['biaya_rp'] ?? 0);
+				}
+			?>
+			<div class="card-footer bg-white text-end fw-bold">
+				Total Biaya: Rp <?= number_format($total_biaya, 0, ',', '.') ?>
 			</div>
 		</div>
 	</div>
