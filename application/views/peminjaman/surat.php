@@ -37,9 +37,24 @@
 		.ttd { margin-top: 60px; }
 		.ttd .box { width: 220px; text-align: center; }
 
+		/* Input nama peminjam/petugas dibuat menyatu dengan garis tanda tangan */
+		.ttd-input {
+			width: 100%;
+			text-align: center;
+			border: none;
+			border-bottom: 1px solid #000;
+			background: transparent;
+			font-family: inherit;
+			font-size: 14px;
+			padding: 2px 4px 4px;
+			outline: none;
+		}
+		.ttd-input::placeholder { color: #999; font-style: italic; }
+
 		@media print {
 			.no-print { display: none !important; }
 			.surat-container { border: none; margin: 0; }
+			.ttd-input { border-bottom: 1px solid #000; }
 		}
 	</style>
 </head>
@@ -47,6 +62,7 @@
 <div class="container no-print pt-3">
 	<button class="btn btn-primary mb-3" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak Surat</button>
 	<a href="<?= site_url('peminjaman/detail/' . $pinjam['id_pinjam']) ?>" class="btn btn-outline-secondary mb-3">Kembali ke Detail</a>
+	<p class="text-muted small">Isi kolom "Nama Petugas" di bagian tanda tangan sebelum menekan Cetak Surat.</p>
 </div>
 
 <div class="surat-container">
@@ -66,23 +82,6 @@
 			</tr>
 		</table>
 	</div>
-
-	<!-- <table width="100%">
-		<tr>
-			<td width="90">
-				<img src="<?= base_url('assets/img/logo-kab-magelang.jpg') ?>" width="80">
-			</td>
-
-			<td align="center">
-				<h5>PEMERINTAH KABUPATEN MAGELANG</h5>
-				<h5>KECAMATAN WINDUSARI</h5>
-				<h4>DESA KEMBANGKUNING</h4>
-				<p>Alamat: Jl. Kyai A'rof Jalan Raya Bandongan, Windusari, 56152</p>
-			</td>
-
-			<td width="90"></td>
-		</tr>
-	</table> -->
 
 	<h5 class="text-center text-decoration-underline mb-1">
 		SURAT TANDA <?= $pinjam['status'] === 'dikembalikan' ? 'KEMBALI' : 'PINJAM' ?>
@@ -134,13 +133,13 @@
 	<div class="d-flex justify-content-between ttd">
 		<div class="box">
 			<p>Pihak <?= $pinjam['status'] === 'dikembalikan' ? 'yang Mengembalikan' : 'Peminjam' ?></p>
-			<br><br><br>
-			<p class="mb-0">(<?= htmlspecialchars($pinjam['nama_peminjam']) ?>)</p>
+			<br><br>
+			<input type="text" class="ttd-input" value="<?= htmlspecialchars($pinjam['nama_peminjam']) ?>" readonly>
 		</div>
 		<div class="box">
 			<p>Petugas Desa</p>
-			<br><br><br>
-			<p class="mb-0">(............................)</p>
+			<br><br>
+			<input type="text" class="ttd-input" placeholder="Nama Petugas">
 		</div>
 	</div>
 </div>
